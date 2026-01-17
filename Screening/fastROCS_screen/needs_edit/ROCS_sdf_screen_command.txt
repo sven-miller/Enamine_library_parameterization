@@ -1,0 +1,1 @@
+~/projects/openeye/bin/rocs -dbase ../tanimoto_combo/compiled.sdf -query ../Taxol_pharmacophore_3_0A.pdb -rankby FitTverskyCombo -besthits 300
