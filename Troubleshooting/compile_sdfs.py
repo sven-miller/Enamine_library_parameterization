@@ -1,4 +1,5 @@
 import os
+import sys
 
 def concatenate_sdf_files(input_directory, output_file):
     # List all files in the input directory
@@ -17,12 +18,21 @@ def concatenate_sdf_files(input_directory, output_file):
 
     print(f'Concatenation completed. Output file: {output_file}')
 
-# Specify the input directory containing SDF files
-input_directory = '/home/millers7/projects/NP_Enamine_screen/NP_screen/Taxol_sdf_bank_pharmacophore_remodel/tanimoto_combo/'
+if __name__ == "__main__":
+    # Check if the correct number of command-line arguments is provided
+    if len(sys.argv) != 3:
+        print("Usage: python script.py input_directory output_file")
+        sys.exit(1)
 
-# Specify the output file name
-output_file = './tanimoto_combo/compiled.sdf'
+    # Get input directory and output file from command-line arguments
+    input_directory = sys.argv[1]
+    output_file = sys.argv[2]
 
-# Call the function to concatenate SDF files
-concatenate_sdf_files(input_directory, output_file)
+    # Check if the input directory exists
+    if not os.path.exists(input_directory):
+        print(f"Error: Input directory '{input_directory}' does not exist.")
+        sys.exit(1)
+
+    # Call the function to concatenate SDF files
+    concatenate_sdf_files(input_directory, output_file)
 

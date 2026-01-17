@@ -2,7 +2,7 @@ import os
 import csv
 import re
 
-directory_path = '/home/millers7/projects/Enamine_screen_0924/parsed_outputs/'
+directory_path = '/home/millers7/projects/NP_Enamine_screen/NP_screen/compiled_outputs/'
 partial_strings_to_remove = [
     'm_275592____18897282____14136862____19048342',
     'm_275592____14114646____14136092____15859698'
