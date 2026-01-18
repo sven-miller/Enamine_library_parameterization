@@ -2,34 +2,31 @@ import os
 import glob
 
 # Define the input directory where your files are located
-input_directory = "/home/millers7/projects/NP_Enamine_screen/NP_screen/Taxol_sdf_bank_pharmacophore_remodel/classic_ROCS_rescreen_library/tanimoto_output_chunks/"
+input_directory = "/path/to/Enamine_library_oeomega_fastrocs_compressed"
 
 # Define the submit template
 submit_template = """#!/bin/bash
 #SBATCH --job-name="rocs"
-#SBATCH --output="rocs_tanimoto.%j.%N.out"
+#SBATCH --output="rocs.%j.%N.out"
 #SBATCH --partition=shared
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --mem=4G
-#SBATCH --constraint="lustre"
 #SBATCH --export=ALL
-#SBATCH --account=was136
+#SBATCH --account=<ACCOUNT>
 #SBATCH -t 24:00:00
 
 #  Environment
 module purge
 module load slurm
 module load cpu/0.15.4 gcc/10.2.0
-module load anaconda3/2020.11
+module load anaconda3/<VERSION>
 echo "Checking conda location..."
 which conda
 
-. $ANACONDA3HOME/etc/profile.d/conda.sh
-conda deactivate
-conda activate /home/millers7/.conda/envs/RNN
-export OE_LICENSE=/home/millers7/oe_license.txt
-export PATH="/home/millers7/projects/openeye/bin/:$PATH"
+conda activate RNN
+export OE_LICENSE=/path/to/oe_license.txt
+export PATH="/path/to/openeye/bin/:$PATH"
 
 #   perform some basic unix commands
 
@@ -60,21 +57,21 @@ def chunk_list(input_list, chunk_size):
     for i in range(0, len(input_list), chunk_size):
         yield input_list[i:i + chunk_size]
 
-# Divide the list of file paths into chunks of 6
-chunks = list(chunk_list(file_paths, 1))
+# Divide the list of file paths into chunks of 5000
+chunks = list(chunk_list(file_paths, 5000))
 
 # Create a job file for each chunk
 for i, chunk in enumerate(chunks):
-    job_file_name = f"tanimoto_chunks_RefTv_{i + 1}.sb"
+    job_file_name = f"fastROCS_screen_chunk_{i + 1}.sb"
     job_file_content = submit_template + "\n"
 
     # Append the command with file paths to the job file content
     for file_path in chunk:
         # Define the output name based on the input file name
-        output_name = os.path.splitext(os.path.basename(file_path))[0] + "__RefTv"
+        output_name = os.path.splitext(os.path.basename(file_path))[0] + "__Tanimoto"
         
         # Define the command template with input and output paths
-        command_template = f"/home/millers7/projects/openeye/bin/rocs -dbase {file_path} -query /home/millers7/projects/NP_Enamine_screen/NP_screen/Taxol_sdf_bank_pharmacophore_remodel/Taxol_pharmacophore_3_0A.pdb -rankby RefTverskyCombo -besthits 1000 -prefix /home/millers7/projects/NP_Enamine_screen/NP_screen/Taxol_sdf_bank_pharmacophore_remodel/pharama_3_0_combo/{output_name}"
+        command_template = f"python ~/Enamine_library_parameterization/Screening/fastROCS_screen/BestShapeOverlayMultiConfQuery_output_directed.py {file_path} /path/to/<QUERY>.sdf --nHits 25 --prefix /path/to/ROCS_screening_output/{output_name}"
         
         command = command_template
         job_file_content += command + "\n"

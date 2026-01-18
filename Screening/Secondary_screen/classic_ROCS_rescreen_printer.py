@@ -2,20 +2,48 @@ import os
 import glob
 
 # Define the input directory where your files are located
-input_directory = "/home/millers7/projects/Fusicoccin/round_2/confs_4_5A_pharma/"
+input_directory = "/path/to/DIR/chunk_output_file.sdf"
 
 # Define the submit template
 submit_template = """#!/bin/bash
-#SBATCH --job-name="min"
-#SBATCH --output="Gen_modeling_round2_min_cofactors.%j.%N.out"
+#SBATCH --job-name="rocs2"
+#SBATCH --output="rocs2_tanimoto.%j.%N.out"
 #SBATCH --partition=shared
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --mem=1G
-#SBATCH --constraint="lustre"
+#SBATCH --mem=4G
 #SBATCH --export=ALL
-#SBATCH --account=was136
+#SBATCH --account=<ACCOUNT>
 #SBATCH -t 24:00:00
+
+#  Environment
+module purge
+module load slurm
+module load cpu/0.15.4 gcc/10.2.0
+module load anaconda3/2020.11
+echo "Checking conda location..."
+which conda
+
+conda activate RNN
+export OE_LICENSE=/path/to/oe_license.txt
+export PATH="/path/to/openeye/bin/:$PATH"
+
+#   perform some basic unix commands
+
+echo "----------------------------------"
+echo "hostname= " `hostname`
+echo "date= " `date`
+echo "whoami= " `whoami`
+echo "pwd= " `pwd`
+
+echo "Checking OE_License location..."
+echo $OE_LICENSE
+
+echo "Checking python interpreter..."
+which python
+
+echo "Getting python enviroment details..."
+env | grep PYTHON
 
 
 # Start of job commands
@@ -30,20 +58,20 @@ def chunk_list(input_list, chunk_size):
         yield input_list[i:i + chunk_size]
 
 # Divide the list of file paths into chunks of 6
-chunks = list(chunk_list(file_paths, 50))
+chunks = list(chunk_list(file_paths, 1))
 
 # Create a job file for each chunk
 for i, chunk in enumerate(chunks):
-    job_file_name = f"Gen_modeling_round2_xtal_premin_4_5A_filter_{i + 1}.sb"
+    job_file_name = f"fROCS_chunks_rescreen_{i + 1}.sb"
     job_file_content = submit_template + "\n"
 
     # Append the command with file paths to the job file content
     for file_path in chunk:
         # Define the output name based on the input file name
-        output_name = "mini_gen_modeling_round2_" + os.path.splitext(os.path.basename(file_path))[0] + "__14_3_3_5nwk_premin.pdb"
+        output_name = os.path.splitext(os.path.basename(file_path))[0] + "__RefTv"
         
         # Define the command template with input and output paths
-        command_template = f"/home/johnk/miniconda3/bin/python /home/millers7/projects/minimizer/minimizer.py -ligand-mol2 {file_path} -protein-pdb /home/millers7/projects/Minimization_protein_models_bank/Finalized_PDBs/14_3_3_xtal_minimized_apo.pdb -flexible-radii 10 -minimized-output /home/millers7/projects/NP_Enamine_screen/NP_screen/Fusicoccin_sdf_bank_pharamacophore_remodel/Minimizations/Gen_modeling_round2_minimizations_xtal_premin_4_5A/{output_name}"
+        command_template = f"/path/to/openeye/bin/rocs -dbase {file_path} -query /path/to/<QUERY>.pdb -rankby RefTverskyCombo -besthits 1000 -prefix /path/to/rescreen_output/{output_name}"
         
         command = command_template
         job_file_content += command + "\n"
