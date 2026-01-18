@@ -1,0 +1,1 @@
+~/projects/openeye/bin/rocs -dbase /path/to/<DATABASE>.oeb -query ../<QUERY>.sdf -rankby TanimotoCombo -besthits 300

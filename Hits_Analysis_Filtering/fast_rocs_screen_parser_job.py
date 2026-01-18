@@ -1,7 +1,7 @@
 import os
 
 # Define the path to the text file containing the list of input file paths
-file_list_path = "/home/millers7/projects/NP_Enamine_screen/NP_screen/NP_list.txt"
+file_list_path = "/path/to/output_directories.txt"
 
 # Read the list of file paths from the text file
 with open(file_list_path, "r") as file_list_file:
@@ -9,16 +9,15 @@ with open(file_list_path, "r") as file_list_file:
 
 # Define the submit template with placeholders
 submit_template = """#!/bin/bash
-#SBATCH --job-name="xtract"
+#SBATCH --job-name="parse"
 #SBATCH --output="{output_filename}"
 #SBATCH --partition=shared
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --mem=1G
-#SBATCH --constraint="lustre"
+#SBATCH --mem=4G
 #SBATCH --export=ALL
-#SBATCH --account=was136
-#SBATCH -t 12:00:00
+#SBATCH --account=<ACCOUNT>
+#SBATCH -t 48:00:00
 
 #  Environment
 module purge
@@ -28,11 +27,9 @@ module load anaconda3/2020.11
 echo "Checking conda location..."
 which conda
 
-. $ANACONDA3HOME/etc/profile.d/conda.sh
-conda deactivate
-conda activate /home/millers7/.conda/envs/RNN
-export OE_LICENSE=/home/millers7/oe_license.txt
-export PATH="/home/millers7/projects/openeye/bin/:$PATH"
+conda activate RNN
+export OE_LICENSE=/path/to/oe_license.txt
+export PATH="/path/to/openeye/bin/:$PATH"
 
 #   perform some basic unix commands
 
@@ -66,7 +63,7 @@ chunks = list(chunk_list(file_paths, 1))
 # Create a job file for each chunk
 for i, chunk in enumerate(chunks):
     # Define job file name
-    job_file_name = f"extraction_job_{i + 1}.sb"
+    job_file_name = f"parser_job_{i + 1}.sb"
 
     # Define the output filename based on the job file name
     output_filename = os.path.splitext(job_file_name.split("/")[-1])[0] + f".%j.%N.out"
@@ -79,7 +76,7 @@ for i, chunk in enumerate(chunks):
         output_name = os.path.splitext(os.path.basename(file_path))[0]
 
         # Define the command template with input and output paths
-        command_template = f"python /home/millers7/Enamine_library_parameterization/fastROCS_screen_parse_analysis/sdf_extraction_script_numbered_output.py /home/millers7/projects/NP_Enamine_screen/NP_screen/sorted_outputs/{output_name}_sorted_combo_head500.csv /home/millers7/scratch/large_scale_ROCS_screen/output/{output_name}/ /home/millers7/projects/NP_Enamine_screen/NP_screen/extracted_sdfs_tanimoto_only/{output_name}/"
+        command_template = f"python /home/millers7/Enamine_library_parameterization/fastROCS_screen_parse_analysis/sdf_parse_script_final.py --input_directory /path/to/large_scale_ROCS_screen/output/{output_name} --output_csv_path /path/to/large_scale_ROCS_screen/parser_outputs/{output_name}.csv"
 
         command = command_template
         job_file_content += command + "\n"
